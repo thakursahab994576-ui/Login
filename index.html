@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showroom Bill - Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#153e90] flex items-center justify-center p-4">
+
+  <!-- Main Card -->
+  <div id="loginCard" class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    
+    <!-- Left Branding Panel -->
+    <div class="hidden md:flex md:col-span-5 bg-[#101c31] text-white p-10 flex-col justify-between relative overflow-hidden">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Showroom Bill</h1>
+        <p class="mt-3 text-slate-300 text-sm leading-relaxed">
+          Manage your showroom invoices, inventory, customers, and daily sales from one clean dashboard.
+        </p>
+      </div>
+      <div class="text-xs text-slate-400">
+        &copy; 2026 Showroom Bill
+      </div>
+    </div>
+
+    <!-- Right Login Form Panel -->
+    <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+      
+      <!-- Step 1: Login Form -->
+      <div id="loginView">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Welcome Back</h2>
+        <p class="text-slate-500 text-sm mt-1">Sign in to access your showroom dashboard</p>
+
+        <!-- Continue with Google Button -->
+        <button id="googleBtn" type="button"
+          class="mt-6 w-full flex items-center justify-center gap-3 border border-slate-300 rounded-lg py-2.5 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.99] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="my-6 flex items-center gap-3">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Or sign in with email</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <!-- Email / Password Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
+            <input id="email" type="email" required placeholder="name@showroom.com"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+            <div class="relative">
+              <input id="password" type="password" required placeholder="Enter your password"
+                class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 pr-16 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+              <button type="button" id="togglePassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="font-semibold text-blue-600 hover:underline">Forgot password?</a>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition active:scale-[0.99]">
+            Sign In
+          </button>
+        </form>
+
+        <p id="statusMsg" class="mt-4 text-center text-sm text-red-600 hidden"></p>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+          Don’t have an account?
+          <a href="#" class="font-semibold text-blue-600 hover:underline">Create New Account</a>
+        </p>
+      </div>
+
+      <!-- Step 2: Google Login Success / Onboarding View -->
+      <div id="welcomeView" class="hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <img id="userAvatar" src="" alt="Profile" class="w-12 h-12 rounded-full border border-slate-200" />
+          <div>
+            <h2 class="text-xl font-bold text-slate-900" id="userName">Welcome!</h2>
+            <p class="text-sm text-slate-500" id="userEmail"></p>
+          </div>
+        </div>
+
+        <h3 class="text-lg font-bold text-slate-800 mt-4">Tell us about yourself</h3>
+        <p class="text-sm text-slate-500 mb-4">Complete your Showroom Bill profile to continue.</p>
+
+        <form id="onboardingForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Showroom Name</label>
+            <input type="text" id="showroomName" required placeholder="e.g. Royal Motors"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number</label>
+            <input type="tel" id="mobileNumber" required placeholder="e.g. 9876543210"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit"
+            class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+            Save &amp; Continue to Dashboard
+          </button>
+        </form>
+
+        <button id="logoutBtn" type="button"
+          class="mt-4 w-full text-sm text-slate-500 hover:text-slate-800 underline">
+          Sign out / Switch account
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Aapka Google OAuth Client ID
+    const GOOGLE_CLIENT_ID = "1068314734688-q73qo9kirvv6jvjugv7750kki70t3duf.apps.googleusercontent.com";
+
+    const loginView = document.getElementById("loginView");
+    const welcomeView = document.getElementById("welcomeView");
+    const statusMsg = document.getElementById("statusMsg");
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    // Show / Hide Password
+    togglePassword.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePassword.textContent = isPassword ? "Hide" : "Show";
+    });
+
+    // Helper: Error message dikhane ke liye
+    function showError(msg) {
+      statusMsg.textContent = msg;
+      statusMsg.classList.remove("hidden");
+    }
+
+    // Google OAuth Token Client init
+    let tokenClient;
+    window.addEventListener("load", () => {
+      if (window.google && google.accounts && google.accounts.oauth2) {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "openid email profile",
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showError("Google login failed: " + tokenResponse.error);
+              return;
+            }
+            try {
+              const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              const profile = await res.json();
+
+              // Profile data dikhao
+              document.getElementById("userName").textContent = profile.name || "Welcome!";
+              document.getElementById("userEmail").textContent = profile.email || "";
+              document.getElementById("userAvatar").src = profile.picture || "";
+
+              // Login view chupao, Onboarding view dikhao
+              loginView.classList.add("hidden");
+              welcomeView.classList.remove("hidden");
+              statusMsg.classList.add("hidden");
+            } catch (err) {
+              showError("Profile load karne mein error aaya.");
+            }
+          }
+        });
+      }
+    });
+
+    // Continue with Google button click
+    document.getElementById("googleBtn").addEventListener("click", () => {
+      if (!tokenClient) {
+        showError("Google Sign-In load ho raha hai, 2 second baad phir try karein.");
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    });
+
+    // Email/Password form submit (demo)
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      document.getElementById("userName").textContent = "Welcome Back!";
+      document.getElementById("userEmail").textContent = email;
+      document.getElementById("userAvatar").src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(email);
+      loginView.classList.add("hidden");
+      welcomeView.classList.remove("hidden");
+    });
+
+    // Onboarding form submit
+    document.getElementById("onboardingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const showroom = document.getElementById("showroomName").value.trim();
+      alert("Profile saved! Welcome to " + showroom + " dashboard.");
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      welcomeView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
