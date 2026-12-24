@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showroom Bill - Login</title>
+  <title>Showroom Bill - Auth</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
@@ -15,15 +14,13 @@
 </head>
 <body class="min-h-screen bg-[#153e90] flex items-center justify-center p-4">
 
-  <!-- Main Card -->
-  <div id="loginCard" class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-    
+  <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
     <!-- Left Branding Panel -->
-    <div class="hidden md:flex md:col-span-5 bg-[#101c31] text-white p-10 flex-col justify-between relative overflow-hidden">
+    <div class="hidden md:flex md:col-span-5 bg-[#101c31] text-white p-10 flex-col justify-between">
       <div>
         <h1 class="text-3xl font-bold tracking-tight">Showroom Bill</h1>
         <p class="mt-3 text-slate-300 text-sm leading-relaxed">
-          Manage your showroom invoices, inventory, customers, and daily sales from one clean dashboard.
+          Access your showroom billing, customers, and inventory across mobile, laptop, and desktop.
         </p>
       </div>
       <div class="text-xs text-slate-400">
@@ -31,17 +28,17 @@
       </div>
     </div>
 
-    <!-- Right Login Form Panel -->
-    <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
-      
-      <!-- Step 1: Login Form -->
-      <div id="loginView">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Welcome Back</h2>
-        <p class="text-slate-500 text-sm mt-1">Sign in to access your showroom dashboard</p>
+    <!-- Right Panel -->
+    <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+      <div id="alertBox" class="hidden mb-4 rounded-lg px-3.5 py-2.5 text-sm font-medium"></div>
 
-        <!-- Continue with Google Button -->
+      <!-- 1. LOGIN VIEW -->
+      <section id="loginView">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Welcome Back</h2>
+        <p class="text-slate-500 text-sm mt-1">Sign in with Email or Business Name</p>
+
         <button id="googleBtn" type="button"
-          class="mt-6 w-full flex items-center justify-center gap-3 border border-slate-300 rounded-lg py-2.5 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.99] transition">
+          class="mt-5 w-full flex items-center justify-center gap-3 border border-slate-300 rounded-lg py-2.5 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -51,184 +48,443 @@
           <span>Continue with Google</span>
         </button>
 
-        <!-- Divider -->
-        <div class="my-6 flex items-center gap-3">
+        <div class="my-5 flex items-center gap-3">
           <div class="h-px bg-slate-200 flex-1"></div>
-          <span class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Or sign in with email</span>
+          <span class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Or sign in with email or business</span>
           <div class="h-px bg-slate-200 flex-1"></div>
         </div>
 
-        <!-- Email / Password Form -->
         <form id="loginForm" class="space-y-4">
           <div>
-            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
-            <input id="email" type="email" required placeholder="name@showroom.com"
-              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <label for="loginIdentifier" class="block text-sm font-semibold text-slate-700 mb-1">Email or Business Name</label>
+            <input id="loginIdentifier" type="text" required placeholder="name@showroom.com or Royal Motors"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div>
-            <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+            <label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
             <div class="relative">
-              <input id="password" type="password" required placeholder="Enter your password"
-                class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 pr-16 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-              <button type="button" id="togglePassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-600 hover:text-slate-900">
-                Show
-              </button>
+              <input id="loginPassword" type="password" required placeholder="Enter your password"
+                class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button type="button" data-toggle="loginPassword"
+                class="toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-600 hover:text-slate-900">Show</button>
             </div>
           </div>
 
           <div class="flex items-center justify-between text-sm">
             <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
-              <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <input type="checkbox" class="rounded border-slate-300 text-blue-600" />
               <span>Remember me</span>
             </label>
-            <a href="#" class="font-semibold text-blue-600 hover:underline">Forgot password?</a>
+            <button type="button" id="openForgotBtn" class="font-semibold text-blue-600 hover:underline">Forgot password?</button>
           </div>
 
-          <button type="submit"
-            class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition active:scale-[0.99]">
+          <button type="submit" class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
             Sign In
           </button>
         </form>
 
-        <p id="statusMsg" class="mt-4 text-center text-sm text-red-600 hidden"></p>
-
-        <p class="mt-6 text-center text-sm text-slate-500">
+        <p class="mt-5 text-center text-sm text-slate-500">
           Don’t have an account?
-          <a href="#" class="font-semibold text-blue-600 hover:underline">Create New Account</a>
+          <button type="button" id="openSignupBtn" class="font-semibold text-blue-600 hover:underline">Create New Account</button>
         </p>
-      </div>
+      </section>
 
-      <!-- Step 2: Google Login Success / Onboarding View -->
-      <div id="welcomeView" class="hidden">
-        <div class="flex items-center gap-3 mb-4">
-          <img id="userAvatar" src="" alt="Profile" class="w-12 h-12 rounded-full border border-slate-200" />
-          <div>
-            <h2 class="text-xl font-bold text-slate-900" id="userName">Welcome!</h2>
-            <p class="text-sm text-slate-500" id="userEmail"></p>
-          </div>
+      <!-- 2. CREATE ACCOUNT VIEW -->
+      <section id="signupView" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-2xl font-extrabold text-slate-900">Create Account</h2>
+          <button type="button" class="back-to-login text-sm font-semibold text-blue-600 hover:underline">Back to Login</button>
         </div>
 
-        <h3 class="text-lg font-bold text-slate-800 mt-4">Tell us about yourself</h3>
-        <p class="text-sm text-slate-500 mb-4">Complete your Showroom Bill profile to continue.</p>
-
-        <form id="onboardingForm" class="space-y-4">
+        <form id="signupForm" class="space-y-3">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Showroom Name</label>
-            <input type="text" id="showroomName" required placeholder="e.g. Royal Motors"
-              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name</label>
+            <input id="signupName" type="text" required placeholder="Your full name"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number</label>
-            <input type="tel" id="mobileNumber" required placeholder="e.g. 9876543210"
-              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
+            <input id="signupEmail" type="email" required placeholder="name@showroom.com"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <button type="submit"
-            class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-            Save &amp; Continue to Dashboard
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+              <input id="signupPassword" type="password" required minlength="6" placeholder="Create password"
+                class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Re-enter Password</label>
+              <input id="signupConfirmPassword" type="password" required minlength="6" placeholder="Re-enter password"
+                class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Business Name</label>
+            <input id="signupBusinessName" type="text" required placeholder="e.g. Royal Motors"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Business Number</label>
+            <input id="signupBusinessNumber" type="tel" required placeholder="e.g. 9876543210"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+            Create Account
           </button>
         </form>
+      </section>
 
-        <button id="logoutBtn" type="button"
-          class="mt-4 w-full text-sm text-slate-500 hover:text-slate-800 underline">
-          Sign out / Switch account
+      <!-- 3A. FORGOT PASSWORD - STEP 1: BUSINESS EMAIL -->
+      <section id="forgotEmailView" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-2xl font-extrabold text-slate-900">Forgot Password</h2>
+          <button type="button" class="back-to-login text-sm font-semibold text-blue-600 hover:underline">Back to Login</button>
+        </div>
+        <p class="text-sm text-slate-500 mb-4">Enter your business email to receive a 4-digit OTP.</p>
+        <form id="forgotEmailForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Business Email</label>
+            <input id="forgotEmail" type="email" required placeholder="business@showroom.com"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+            Send 4-Digit OTP
+          </button>
+        </form>
+      </section>
+
+      <!-- 3B. FORGOT PASSWORD - STEP 2: ENTER 4-DIGIT OTP (1 MIN EXPIRY) -->
+      <section id="forgotOtpView" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-2xl font-extrabold text-slate-900">Enter OTP</h2>
+          <button type="button" class="back-to-login text-sm font-semibold text-blue-600 hover:underline">Cancel</button>
+        </div>
+        <p class="text-sm text-slate-500 mb-2">
+          4-digit OTP sent to <span id="otpTargetEmail" class="font-semibold text-slate-800"></span>
+        </p>
+        <p class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+          OTP expires in: <span id="otpTimer">01:00</span>
+        </p>
+        <form id="forgotOtpForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">4-Digit OTP</label>
+            <input id="otpInput" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="0000"
+              class="w-full tracking-[0.5em] text-center text-lg font-bold border border-slate-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+            Verify OTP
+          </button>
+          <button type="button" id="resendOtpBtn" class="w-full text-sm font-semibold text-blue-600 hover:underline">
+            Resend OTP
+          </button>
+        </form>
+      </section>
+
+      <!-- 3C. FORGOT PASSWORD - STEP 3: CREATE NEW PASSWORD -->
+      <section id="resetPasswordView" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-2xl font-extrabold text-slate-900">Create New Password</h2>
+          <button type="button" class="back-to-login text-sm font-semibold text-blue-600 hover:underline">Back to Login</button>
+        </div>
+        <form id="resetPasswordForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">New Password</label>
+            <input id="newPassword" type="password" required minlength="6" placeholder="Enter new password"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Re-enter New Password</label>
+            <input id="confirmNewPassword" type="password" required minlength="6" placeholder="Re-enter new password"
+              class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button type="submit" class="w-full bg-[#1d63ed] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+            Update Password
+          </button>
+        </form>
+      </section>
+
+      <!-- 4. DASHBOARD / SIGNED-IN VIEW -->
+      <section id="dashboardView" class="hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <img id="dashAvatar" src="" alt="Avatar" class="w-12 h-12 rounded-full border border-slate-200" />
+          <div>
+            <h2 id="dashTitle" class="text-xl font-bold text-slate-900">Dashboard</h2>
+            <p id="dashSubtitle" class="text-sm text-slate-500"></p>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1">
+          <p><strong>Business:</strong> <span id="dashBusiness">-</span></p>
+          <p><strong>Phone:</strong> <span id="dashPhone">-</span></p>
+        </div>
+        <button id="logoutBtn" type="button" class="mt-5 w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Sign Out
         </button>
-      </div>
-
+      </section>
     </div>
   </div>
 
   <script>
-    // Aapka Google OAuth Client ID
+    // === CONFIG ===
     const GOOGLE_CLIENT_ID = "1068314734688-q73qo9kirvv6jvjugv7750kki70t3duf.apps.googleusercontent.com";
+    // Connect your backend / Supabase Edge Function URLs for cross-device accounts & OTP emails
+    const API_CONFIG = {
+      signupUrl: "",          // e.g. https://<project>.supabase.co/functions/v1/auth-signup
+      loginUrl: "",           // e.g. https://<project>.supabase.co/functions/v1/auth-login
+      sendOtpUrl: "",         // e.g. https://<project>.supabase.co/functions/v1/send-otp (sender: vs4539876@gmail.com)
+      verifyOtpUrl: "",       // e.g. https://<project>.supabase.co/functions/v1/verify-otp
+      resetPasswordUrl: ""    // e.g. https://<project>.supabase.co/functions/v1/reset-password
+    };
 
-    const loginView = document.getElementById("loginView");
-    const welcomeView = document.getElementById("welcomeView");
-    const statusMsg = document.getElementById("statusMsg");
-    const togglePassword = document.getElementById("togglePassword");
-    const passwordInput = document.getElementById("password");
+    const views = {
+      login: document.getElementById("loginView"),
+      signup: document.getElementById("signupView"),
+      forgotEmail: document.getElementById("forgotEmailView"),
+      forgotOtp: document.getElementById("forgotOtpView"),
+      resetPassword: document.getElementById("resetPasswordView"),
+      dashboard: document.getElementById("dashboardView")
+    };
+    const alertBox = document.getElementById("alertBox");
 
-    // Show / Hide Password
-    togglePassword.addEventListener("click", () => {
-      const isPassword = passwordInput.type === "password";
-      passwordInput.type = isPassword ? "text" : "password";
-      togglePassword.textContent = isPassword ? "Hide" : "Show";
-    });
+    let activeResetEmail = "";
+    let resetToken = "";
+    let otpInterval = null;
 
-    // Helper: Error message dikhane ke liye
-    function showError(msg) {
-      statusMsg.textContent = msg;
-      statusMsg.classList.remove("hidden");
+    function showView(name) {
+      Object.values(views).forEach(v => v.classList.add("hidden"));
+      views[name].classList.remove("hidden");
+      hideAlert();
     }
 
-    // Google OAuth Token Client init
+    function showAlert(message, type = "error") {
+      alertBox.textContent = message;
+      alertBox.className = "mb-4 rounded-lg px-3.5 py-2.5 text-sm font-medium " + (
+        type === "success"
+          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          : "bg-red-50 text-red-700 border border-red-200"
+      );
+      alertBox.classList.remove("hidden");
+    }
+
+    function hideAlert() {
+      alertBox.classList.add("hidden");
+    }
+
+    // Navigation buttons
+    document.getElementById("openSignupBtn").addEventListener("click", () => showView("signup"));
+    document.getElementById("openForgotBtn").addEventListener("click", () => showView("forgotEmail"));
+    document.querySelectorAll(".back-to-login").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(otpInterval);
+        showView("login");
+      });
+    });
+
+    // Show / Hide password
+    document.querySelectorAll(".toggle-pw").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.toggle);
+        const isPw = input.type === "password";
+        input.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "Hide" : "Show";
+      });
+    });
+
+    function openDashboard({ name, email, businessName, phone, avatar }) {
+      document.getElementById("dashTitle").textContent = name || "Welcome!";
+      document.getElementById("dashSubtitle").textContent = email || "";
+      document.getElementById("dashBusiness").textContent = businessName || "-";
+      document.getElementById("dashPhone").textContent = phone || "-";
+      document.getElementById("dashAvatar").src = avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(businessName || name || "SB")}`;
+      showView("dashboard");
+    }
+
+    // Google OAuth
     let tokenClient;
     window.addEventListener("load", () => {
-      if (window.google && google.accounts && google.accounts.oauth2) {
+      if (window.google?.accounts?.oauth2) {
         tokenClient = google.accounts.oauth2.initTokenClient({
           client_id: GOOGLE_CLIENT_ID,
           scope: "openid email profile",
           callback: async (tokenResponse) => {
             if (tokenResponse.error) {
-              showError("Google login failed: " + tokenResponse.error);
+              showAlert("Google login failed: " + tokenResponse.error);
               return;
             }
-            try {
-              const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-              });
-              const profile = await res.json();
-
-              // Profile data dikhao
-              document.getElementById("userName").textContent = profile.name || "Welcome!";
-              document.getElementById("userEmail").textContent = profile.email || "";
-              document.getElementById("userAvatar").src = profile.picture || "";
-
-              // Login view chupao, Onboarding view dikhao
-              loginView.classList.add("hidden");
-              welcomeView.classList.remove("hidden");
-              statusMsg.classList.add("hidden");
-            } catch (err) {
-              showError("Profile load karne mein error aaya.");
-            }
+            const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+            });
+            const profile = await res.json();
+            openDashboard({
+              name: profile.name,
+              email: profile.email,
+              businessName: "Google Account",
+              phone: "-",
+              avatar: profile.picture
+            });
           }
         });
       }
     });
 
-    // Continue with Google button click
     document.getElementById("googleBtn").addEventListener("click", () => {
-      if (!tokenClient) {
-        showError("Google Sign-In load ho raha hai, 2 second baad phir try karein.");
-        return;
-      }
+      if (!tokenClient) return showAlert("Google Sign-In is still loading.");
       tokenClient.requestAccessToken({ prompt: "select_account" });
     });
 
-    // Email/Password form submit (demo)
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
+    // Sign Up (Cloud API required for cross-device login)
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      document.getElementById("userName").textContent = "Welcome Back!";
-      document.getElementById("userEmail").textContent = email;
-      document.getElementById("userAvatar").src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(email);
-      loginView.classList.add("hidden");
-      welcomeView.classList.remove("hidden");
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+      const password = document.getElementById("signupPassword").value;
+      const confirmPassword = document.getElementById("signupConfirmPassword").value;
+      const businessName = document.getElementById("signupBusinessName").value.trim();
+      const businessNumber = document.getElementById("signupBusinessNumber").value.trim();
+
+      if (password !== confirmPassword) {
+        return showAlert("Password and Re-enter Password do not match.");
+      }
+      if (!API_CONFIG.signupUrl) {
+        return showAlert("Backend signupUrl set nahi hai. Cross-device accounts ke liye Supabase/API URL add karein.");
+      }
+
+      try {
+        const res = await fetch(API_CONFIG.signupUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password, businessName, businessNumber })
+        });
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || "Account creation failed.");
+        showAlert("Account created! Now sign in from any device.", "success");
+        showView("login");
+      } catch {
+        showAlert("Network error while creating account.");
+      }
     });
 
-    // Onboarding form submit
-    document.getElementById("onboardingForm").addEventListener("submit", (e) => {
+    // Login with Email OR Business Name
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const showroom = document.getElementById("showroomName").value.trim();
-      alert("Profile saved! Welcome to " + showroom + " dashboard.");
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!API_CONFIG.loginUrl) {
+        return showAlert("Backend loginUrl set nahi hai. Har device se login ke liye database API connect karein.");
+      }
+
+      try {
+        const res = await fetch(API_CONFIG.loginUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || "Invalid credentials.");
+        openDashboard(data.user || { name: identifier, email: identifier });
+      } catch {
+        showAlert("Network error while signing in.");
+      }
     });
 
-    // Logout
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      welcomeView.classList.add("hidden");
-      loginView.classList.remove("hidden");
+    // OTP Countdown (60 seconds)
+    function startOtpTimer() {
+      clearInterval(otpInterval);
+      let secondsLeft = 60;
+      const timerEl = document.getElementById("otpTimer");
+      const updateText = () => {
+        const sec = String(secondsLeft).padStart(2, "0");
+        timerEl.textContent = `00:${sec}`;
+      };
+      updateText();
+
+      otpInterval = setInterval(() => {
+        secondsLeft -= 1;
+        updateText();
+        if (secondsLeft <= 0) {
+          clearInterval(otpInterval);
+          timerEl.textContent = "Expired";
+          showAlert("OTP 1 minute ke baad expire ho gaya. Resend OTP dabayein.");
+        }
+      }, 1000);
+    }
+
+    async function sendOtp(email) {
+      if (!API_CONFIG.sendOtpUrl) {
+        return showAlert("OTP backend (sendOtpUrl) set nahi hai. vs4539876@gmail.com se OTP bhejne ke liye server/Edge Function jodein.");
+      }
+      const res = await fetch(API_CONFIG.sendOtpUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, expiresInSeconds: 60 })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "OTP send failed.");
+
+      activeResetEmail = email;
+      document.getElementById("otpTargetEmail").textContent = email;
+      document.getElementById("otpInput").value = "";
+      showView("forgotOtp");
+      startOtpTimer();
+      showAlert("4-digit OTP sent to your email (expires in 1 minute).", "success");
+    }
+
+    document.getElementById("forgotEmailForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      await sendOtp(email);
     });
+
+    document.getElementById("resendOtpBtn").addEventListener("click", async () => {
+      if (activeResetEmail) await sendOtp(activeResetEmail);
+    });
+
+    document.getElementById("forgotOtpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const otp = document.getElementById("otpInput").value.trim();
+      if (!API_CONFIG.verifyOtpUrl) {
+        return showAlert("verifyOtpUrl set nahi hai.");
+      }
+      const res = await fetch(API_CONFIG.verifyOtpUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: activeResetEmail, otp })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Invalid or expired OTP.");
+
+      clearInterval(otpInterval);
+      resetToken = data.resetToken || "";
+      showView("resetPassword");
+      showAlert("OTP verified! Create your new password.", "success");
+    });
+
+    document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmNewPassword = document.getElementById("confirmNewPassword").value;
+      if (newPassword !== confirmNewPassword) {
+        return showAlert("Passwords do not match.");
+      }
+      if (!API_CONFIG.resetPasswordUrl) {
+        return showAlert("resetPasswordUrl set nahi hai.");
+      }
+
+      const res = await fetch(API_CONFIG.resetPasswordUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: activeResetEmail, resetToken, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Could not update password.");
+
+      showAlert("Password updated! Please sign in.", "success");
+      showView("login");
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => showView("login"));
   </script>
 </body>
 </html>
